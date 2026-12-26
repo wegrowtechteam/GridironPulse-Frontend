@@ -22,6 +22,7 @@ const NAV_LINKS = [
   { href: '/matchups', label: 'Matchups' },
   { href: '/lab', label: 'Fantasy & Props' },
   { href: '/history', label: 'Historical Vault' },
+  { href: '/data-center', label: 'Data Center' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/developers', label: 'API Portal' },
 ];

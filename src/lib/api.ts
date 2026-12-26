@@ -156,6 +156,7 @@ export interface UserProfile {
   id: string;
   email: string;
   name: string;
+  role?: 'USER' | 'ADMIN';
   tier: 'ROOKIE' | 'VARSITY' | 'PRO_BETTOR' | 'SYNDICATE';
   billingCycle: 'MONTHLY' | 'ANNUAL';
   apiKey: string;

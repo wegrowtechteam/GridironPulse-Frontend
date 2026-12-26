@@ -63,6 +63,16 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/data-center" className="hover:text-emerald-400">
+                  Data Center
+                </Link>
+              </li>
+              <li>
+                <Link href="/my-downloads" className="hover:text-emerald-400">
+                  My Downloads
+                </Link>
+              </li>
+              <li>
                 <Link href="/pricing" className="hover:text-emerald-400">
                   Pricing
                 </Link>

@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
-const BACKEND_URL =
+const RAW_BACKEND_URL =
   process.env.BACKEND_URL || 'https://gridironpulse-backend.onrender.com';
+const BACKEND_URL = RAW_BACKEND_URL.replace(/\/api\/?$/, '').replace(/\/$/, '');
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
