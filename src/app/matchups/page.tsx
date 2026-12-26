@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { CloudSun, MapPin, ShieldAlert } from 'lucide-react';
 import { apiFetch, Matchup } from '@/lib/api';
+import PageLoader from '@/components/PageLoader';
 
 function MatchupsContent() {
   const searchParams = useSearchParams();
@@ -12,8 +13,10 @@ function MatchupsContent() {
   const [matchups, setMatchups] = useState<Matchup[]>([]);
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [selectedSlug, setSelectedSlug] = useState(initialSelected || '');
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setLoading(true);
     apiFetch<Matchup[]>(`/matchups?status=${statusFilter}`)
       .then((list) => {
         setMatchups(list);
@@ -21,7 +24,8 @@ function MatchupsContent() {
           setSelectedSlug(list[0].slug);
         }
       })
-      .catch(console.error);
+      .catch(console.error)
+      .finally(() => setLoading(false));
   }, [statusFilter]);
 
   const active = matchups.find((m) => m.slug === selectedSlug) || matchups[0];
@@ -53,7 +57,10 @@ function MatchupsContent() {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      {loading ? (
+        <PageLoader label="Loading weekly matchups..." rows={4} />
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-12">
         <div className="space-y-3 lg:col-span-4">
           {matchups.map((m) => (
             <button
@@ -187,6 +194,7 @@ function MatchupsContent() {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

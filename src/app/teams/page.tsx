@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { apiFetch, Team } from '@/lib/api';
+import PageLoader from '@/components/PageLoader';
 
 function TeamsContent() {
   const searchParams = useSearchParams();
@@ -11,6 +12,7 @@ function TeamsContent() {
   const [teams, setTeams] = useState<Team[]>([]);
   const [conference, setConference] = useState('ALL');
   const [selectedAbbr, setSelectedAbbr] = useState(initialSelected);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const param = searchParams.get('selected');
@@ -18,6 +20,7 @@ function TeamsContent() {
   }, [searchParams]);
 
   useEffect(() => {
+    setLoading(true);
     apiFetch<Team[]>(`/teams?conference=${conference}`)
       .then((list) => {
         setTeams(list);
@@ -25,7 +28,8 @@ function TeamsContent() {
           setSelectedAbbr(list[0].abbr);
         }
       })
-      .catch(console.error);
+      .catch(console.error)
+      .finally(() => setLoading(false));
   }, [conference]);
 
   const activeTeam = teams.find((t) => t.abbr === selectedAbbr) || teams[0];
@@ -57,7 +61,11 @@ function TeamsContent() {
         </div>
       </div>
 
-      {/* Team Table */}
+      {loading ? (
+        <PageLoader label="Loading team situational analytics..." rows={6} />
+      ) : (
+        <>
+          {/* Team Table */}
       <div className="overflow-x-auto rounded-xl border border-slate-800 bg-[#0e1628] p-4">
         <table className="w-full text-left text-xs tabular-nums">
           <thead className="border-b border-slate-800 text-slate-400">
@@ -210,6 +218,8 @@ function TeamsContent() {
             </div>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

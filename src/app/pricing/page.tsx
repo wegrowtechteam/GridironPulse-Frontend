@@ -4,15 +4,21 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Check, Sparkles } from 'lucide-react';
 import { apiFetch, Plan } from '@/lib/api';
+import PageLoader from '@/components/PageLoader';
 
 export default function PricingPage() {
   const router = useRouter();
   const [plans, setPlans] = useState<Plan[]>([]);
   const [billing, setBilling] = useState<'MONTHLY' | 'ANNUAL'>('ANNUAL');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    apiFetch<Plan[]>('/auth/plans').then(setPlans).catch(console.error);
+    setLoading(true);
+    apiFetch<Plan[]>('/auth/plans')
+      .then(setPlans)
+      .catch(console.error)
+      .finally(() => setLoading(false));
   }, []);
 
   async function handleSelectTier(tierId: string) {
@@ -78,7 +84,10 @@ export default function PricingPage() {
         </div>
       )}
 
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+      {loading ? (
+        <PageLoader label="Loading subscription plans..." rows={4} />
+      ) : (
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
         {plans.map((plan) => {
           const price =
             billing === 'MONTHLY' ? plan.monthlyPrice : plan.annualPrice;
@@ -143,6 +152,7 @@ export default function PricingPage() {
           );
         })}
       </div>
+      )}
 
       {/* Seasonal Add-On Bundles */}
       <section className="rounded-xl border border-slate-800 bg-[#0e1628] p-6">

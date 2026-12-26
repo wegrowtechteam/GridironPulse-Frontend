@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ShieldAlert, Sparkles } from 'lucide-react';
 import { apiFetch, Player } from '@/lib/api';
+import PageLoader from '@/components/PageLoader';
 
 interface PropRow {
   playerSlug: string;
@@ -24,8 +25,10 @@ export default function LabPage() {
   const [props, setProps] = useState<PropRow[]>([]);
   const [startSitA, setStartSitA] = useState('jamarr-chase');
   const [startSitB, setStartSitB] = useState('justin-jefferson');
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setLoading(true);
     apiFetch<{ projections: Player[]; props: PropRow[] }>(
       `/lab/projections?position=${position}&minHitRate=${minHitRate}`,
     )
@@ -33,7 +36,8 @@ export default function LabPage() {
         setProjections(res.projections);
         setProps(res.props);
       })
-      .catch(console.error);
+      .catch(console.error)
+      .finally(() => setLoading(false));
   }, [position, minHitRate]);
 
   const playerA = projections.find((p) => p.slug === startSitA);
@@ -68,7 +72,11 @@ export default function LabPage() {
         </div>
       </div>
 
-      {/* Start / Sit Tool */}
+      {loading ? (
+        <PageLoader label="Loading projections & prop hit-rates..." rows={4} />
+      ) : (
+        <>
+          {/* Start / Sit Tool */}
       <section className="rounded-xl border border-slate-800 bg-[#0e1628] p-5">
         <div className="flex items-center gap-2 text-emerald-400">
           <Sparkles className="h-4 w-4" />
@@ -218,6 +226,8 @@ export default function LabPage() {
           helpline: 1-800-GAMBLER.
         </div>
       </section>
+        </>
+      )}
     </div>
   );
 }

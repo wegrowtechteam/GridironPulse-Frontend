@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeftRight, Download, UserCheck } from 'lucide-react';
 import { API_BASE, apiFetch, Player } from '@/lib/api';
+import PageLoader from '@/components/PageLoader';
 
 function PlayerHubContent() {
   const searchParams = useSearchParams();
@@ -19,6 +20,7 @@ function PlayerHubContent() {
     compareB || 'lamar-jackson',
   );
   const [showCompare, setShowCompare] = useState(Boolean(compareA && compareB));
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (compareA) setSelectedSlug(compareA);
@@ -34,6 +36,7 @@ function PlayerHubContent() {
   }, [searchParams]);
 
   useEffect(() => {
+    setLoading(true);
     apiFetch<Player[]>(`/players?position=${position}&sortBy=${sortBy}`)
       .then((list) => {
         setPlayers(list);
@@ -41,7 +44,8 @@ function PlayerHubContent() {
           setSelectedSlug(list[0].slug);
         }
       })
-      .catch(console.error);
+      .catch(console.error)
+      .finally(() => setLoading(false));
   }, [position, sortBy]);
 
   const activePlayer =
@@ -90,6 +94,11 @@ function PlayerHubContent() {
           </a>
         </div>
       </div>
+
+      {loading ? (
+        <PageLoader label="Loading player efficiency profiles..." rows={6} />
+      ) : (
+        <>
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Player Leaderboard */}
@@ -367,6 +376,8 @@ function PlayerHubContent() {
           </div>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }

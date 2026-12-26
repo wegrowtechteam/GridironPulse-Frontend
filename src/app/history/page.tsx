@@ -3,20 +3,24 @@
 import { useEffect, useState } from 'react';
 import { Archive, Search } from 'lucide-react';
 import { apiFetch, HistoricalSeason } from '@/lib/api';
+import PageLoader from '@/components/PageLoader';
 
 export default function HistoryPage() {
   const [season, setSeason] = useState('');
   const [q, setQ] = useState('');
   const [records, setRecords] = useState<HistoricalSeason[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const params = new URLSearchParams();
     if (season) params.set('season', season);
     if (q.trim()) params.set('q', q.trim());
 
+    setLoading(true);
     apiFetch<HistoricalSeason[]>(`/history?${params.toString()}`)
       .then(setRecords)
-      .catch(console.error);
+      .catch(console.error)
+      .finally(() => setLoading(false));
   }, [season, q]);
 
   return (
@@ -57,7 +61,10 @@ export default function HistoryPage() {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-slate-800 bg-[#0e1628] p-4">
+      {loading ? (
+        <PageLoader label="Loading historical seasons..." rows={3} />
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-slate-800 bg-[#0e1628] p-4">
         <table className="w-full text-left text-xs tabular-nums">
           <thead className="border-b border-slate-800 text-slate-400">
             <tr>
@@ -95,6 +102,7 @@ export default function HistoryPage() {
           </tbody>
         </table>
       </div>
+      )}
     </div>
   );
 }
