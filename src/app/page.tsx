@@ -40,7 +40,7 @@ export default function HomeDashboard() {
       <div className="rounded-xl border border-rose-500/40 bg-rose-950/30 p-6 text-rose-200">
         <h2 className="text-lg font-semibold">Backend API Unavailable</h2>
         <p className="mt-1 text-sm text-rose-300">
-          Make sure the NestJS backend is running on port 4000 ({error}).
+          Unable to reach the backend API ({error}).
         </p>
       </div>
     );
